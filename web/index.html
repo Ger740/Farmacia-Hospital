@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital — Farmacia e Inventario de Medicamentos</title>
+  <link rel="icon" href="img/pharmacy.png" />
+  <style>
+    :root {
+      --bg-main: #f0f4f8;
+      --sidebar-bg: #091526;
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-glow: rgba(2, 132, 199, 0.25);
+      --teal: #0d9488;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --border: #e2e8f0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #091526 0%, #0f2542 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid var(--sidebar-border);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 6px 22px;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0d9488 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .logo-icon img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .brand-logo h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-logo span {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .nav-section {
+      margin-top: 24px;
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      padding: 0 12px 10px;
+    }
+
+    .tab-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: left;
+    }
+
+    .tab-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      transform: translateX(3px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.24) 0%, rgba(13, 148, 136, 0.12) 100%);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 #38bdf8;
+    }
+
+    .pill-counter {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .pill-counter.alert-badge {
+      background: rgba(225, 29, 72, 0.28);
+      color: #fda4af;
+    }
+
+    .tab-btn.active .pill-counter {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+
+    .sidebar-widget {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .sidebar-widget img {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .sidebar-widget-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-widget-desc {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* MAIN WRAPPER & TOPBAR */
+    .main-wrapper {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-title h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-title p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* CONTENT AREA & HERO */
+    .content-area {
+      max-width: 1260px;
+      width: 100%;
+      margin: 26px auto 48px;
+      padding: 0 32px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero-card {
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(125deg, #091526 0%, #0f3460 55%, #0d9488 100%);
+      color: #ffffff;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1.25fr 1.05fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 18px 38px -12px rgba(9, 21, 38, 0.35);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hero-card p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .hero-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .hero-photo {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      height: 140px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      display: block;
+    }
+
+    .hero-photo:hover img {
+      transform: scale(1.06);
+    }
+
+    .hero-photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 10px 8px;
+      background: linear-gradient(to top, rgba(9, 21, 38, 0.9), transparent);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .kpi-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .kpi-bar {
+      margin-top: 14px;
+      height: 6px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .kpi-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    /* TABS & PANELS */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideUp 0.28s ease forwards;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .view-all .tab-panel {
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .panel-header-media {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header-media img {
+      width: 100%;
+      height: 100%;
+      min-height: 135px;
+      max-height: 165px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .panel-header-info {
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .panel-header-info h3 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .panel-header-info p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .panel-body {
+      padding: 26px;
+    }
+
+    /* FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 7px;
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: all 0.18s ease;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-glow);
+    }
+
+    .btn-submit {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 11px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px -4px rgba(2, 132, 199, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px -4px rgba(2, 132, 199, 0.5);
+    }
+
+    .btn-sm {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    /* TABLES */
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-field {
+      position: relative;
+      width: 290px;
+      max-width: 100%;
+    }
+
+    .search-field input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+    }
+
+    .search-field input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-field svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+    }
+
+    .table-container {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: #f0f9ff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .tag-ok { background: #dcfce7; color: #15803d; }
+    .tag-low { background: #fef3c7; color: #b45309; }
+    .tag-out { background: #fee2e2; color: #b91c1c; }
+
+    .mini-stock-bar {
+      width: 96px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .mini-stock-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .empty-state-row td {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 980px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+      }
+      .sidebar-widget { display: none; }
+      .hero-card { grid-template-columns: 1fr; }
+      .content-area { padding: 0 18px; }
+    }
+
+    @media (max-width: 640px) {
+      .panel-header-media { grid-template-columns: 1fr; }
+      .panel-header-media img { height: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- BARRA LATERAL -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-logo">
+        <div class="logo-icon">
+          <img
+            src="img/pharmacy.png"
+            alt="Logo Farmacia"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg style="display:none;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <div>
+          <h1>FarmaciaHospital</h1>
+          <span>Inventario &amp; Lotes</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Navegación</div>
+        <nav class="tab-nav" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="panel-inventario" onclick="cambiarPestana('panel-inventario')">
+            <span class="tab-btn-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              Inventario
+            </span>
+            <span class="pill-counter" id="nav-count-meds">0</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="panel-medicamento" onclick="cambiarPestana('panel-medicamento')">
+            <span class="tab-btn-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v8M8 12h8" />
+              </svg>
+              Registrar Medicamento
+            </span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="panel-lote" onclick="cambiarPestana('panel-lote')">
+            <span class="tab-btn-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              Agregar Lote
+            </span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="panel-dispensar" onclick="cambiarPestana('panel-dispensar')">
+            <span class="tab-btn-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+              Dispensar Receta
+            </span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="panel-alertas" onclick="cambiarPestana('panel-alertas')">
+            <span class="tab-btn-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              Alertas Pendientes
+            </span>
+            <span class="pill-counter" id="nav-count-alertas">0</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="panel-todo" onclick="cambiarPestana('panel-todo')">
+            <span class="tab-btn-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+              Ver Todo
+            </span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="sidebar-widget">
+      <img
+        src="img/Background2.jpg"
+        alt="Estantería de farmacia hospitalaria"
+        onerror="fallbackSVG(this, 'estantes')"
+      />
+      <div class="sidebar-widget-title">Control de Almacén</div>
+      <div class="sidebar-widget-desc">
+        Revisa stock actual vs. stock mínimo y atiende alertas pendientes.
+      </div>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2>Hospital — Farmacia e Inventario de Medicamentos</h2>
+        <p>Gestión de medicamentos, lotes, existencias y alertas en MySQL</p>
+      </div>
+
+      <div class="live-badge">
+        <span class="pulse-dot"></span>
+        Servidor Activo
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- HERO VISUAL -->
+      <section class="hero-card">
+        <div>
+          <span class="hero-badge">Farmacia Hospitalaria • Control de Stock</span>
+          <h3>Catálogo, registro de lotes y alertas en tiempo real</h3>
+          <p>
+            Registra nuevos medicamentos con su stock mínimo, agrega lotes con fecha de vencimiento
+            y supervisa las existencias desde tu servidor Java.
+          </p>
+        </div>
+
+        <div class="hero-gallery">
+          <div class="hero-photo">
+            <img
+              src="img/Background.jpg"
+              alt="Estantes de medicamentos"
+              onerror="fallbackSVG(this, 'estantes')"
+            />
+            <div class="hero-photo-caption">Estantería de Farmacia</div>
+          </div>
+          <div class="hero-photo">
+            <img
+              src="img/Background2.jpg"
+              alt="Insumos y organización médica"
+              onerror="fallbackSVG(this, 'botiquin')"
+            />
+            <div class="hero-photo-caption">Almacén y Lotes</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TARJETAS KPI -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-value" id="kpi-total-meds">0</div>
+              <div class="kpi-label">Medicamentos registrados</div>
+            </div>
+            <div class="kpi-icon-box" style="background:#e0f2fe; color:#0284c7;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M10.5 20.5L3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z" />
+                <line x1="8.5" y1="8.5" x2="15.5" y2="15.5" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill" id="bar-total-meds" style="width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8);"></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-value" id="kpi-total-unidades">0</div>
+              <div class="kpi-label">Unidades en stock</div>
+            </div>
+            <div class="kpi-icon-box" style="background:#ccfbf1; color:#0d9488;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill" id="bar-total-unidades" style="width: 80%; background: linear-gradient(90deg, #0d9488, #2dd4bf);"></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-value" id="kpi-stock-bajo">0</div>
+              <div class="kpi-label">Stock bajo o agotado</div>
+            </div>
+            <div class="kpi-icon-box" style="background:#fef3c7; color:#d97706;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill" id="bar-stock-bajo" style="width: 0%; background: linear-gradient(90deg, #d97706, #fbbf24);"></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-value" id="kpi-alertas">0</div>
+              <div class="kpi-label">Alertas pendientes</div>
+            </div>
+            <div class="kpi-icon-box" style="background:#ffe4e6; color:#e11d48;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-bar">
+            <div class="kpi-bar-fill" id="bar-alertas" style="width: 0%; background: linear-gradient(90deg, #e11d48, #fb7185);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑAS -->
+      <div id="tabs-container">
+        <!-- 1. INVENTARIO -->
+        <section id="panel-inventario" class="tab-panel active">
+          <div class="panel-card">
+            <div class="panel-header-media">
+              <img
+                src="img/Background.jpg"
+                alt="Inventario de medicamentos"
+                onerror="fallbackSVG(this, 'estantes')"
+              />
+              <div class="panel-header-info">
+                <h3>Inventario de Medicamentos</h3>
+                <p>Existencias actuales consolidadas frente al stock mínimo de cada medicamento.</p>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <div class="table-controls">
+                <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">
+                  Consulta el ID del medicamento o usa "+ Lote" para reabastecer
+                </span>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <form method="POST" action="/auditar-alertas" style="margin:0;">
+                    <button type="submit" class="btn-sm" style="padding:8px 14px; font-size:0.82rem;">
+                      Verificar Stock y Vencimientos Ahora
+                    </button>
+                  </form>
+                  <div class="search-field">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="search" placeholder="Filtrar medicamento..." oninput="filtrarTabla('tabla-meds', this.value)" />
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table id="tabla-meds">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Stock actual</th>
+                      <th>Stock mínimo</th>
+                      <th>Acción rápida</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{FILAS_MEDICAMENTOS}}
+                  </tbody>
+                </table>
+              </div>
+
+              <h4 style="margin: 26px 0 12px; font-size: 1rem; font-weight: 800; color: var(--text-main);">
+                Detalle de Lotes y Fechas de Vencimiento
+              </h4>
+              <div class="table-container">
+                <table id="tabla-lotes">
+                  <thead>
+                    <tr>
+                      <th>ID Lote</th>
+                      <th>Medicamento</th>
+                      <th>N° Lote</th>
+                      <th>Vencimiento</th>
+                      <th>Cantidad disponible</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{FILAS_LOTES}}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. REGISTRAR MEDICAMENTO -->
+        <section id="panel-medicamento" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header-media">
+              <img
+                src="img/Background2.jpg"
+                alt="Registro de medicamento"
+                onerror="fallbackSVG(this, 'botiquin')"
+              />
+              <div class="panel-header-info">
+                <h3>Registrar Medicamento</h3>
+                <p>Agrega un medicamento al catálogo y define su stock mínimo.</p>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <form method="POST" action="/guardar-medicamento">
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" type="text" name="nombre" required placeholder="Ej. Paracetamol 500mg" />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="descripcion">Descripción</label>
+                    <input id="descripcion" type="text" name="descripcion" placeholder="Ej. Analgésico y antipirético" />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="stockMinimo">Stock mínimo</label>
+                    <input id="stockMinimo" type="number" name="stockMinimo" value="10" min="0" required />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Guardar medicamento</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. AGREGAR LOTE -->
+        <section id="panel-lote" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header-media">
+              <img
+                src="img/Background.jpg"
+                alt="Ingreso de lote"
+                onerror="fallbackSVG(this, 'estantes')"
+              />
+              <div class="panel-header-info">
+                <h3>Agregar Lote</h3>
+                <p>Registra número de lote, fecha de vencimiento y cantidad para un medicamento.</p>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <form method="POST" action="/guardar-lote">
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label for="idMedicamento">ID Medicamento</label>
+                    <input id="idMedicamento" type="number" name="idMedicamento" min="1" required placeholder="Ej. 1" />
+                  </div>
+
+                  <div class="field-group" id="grupo-selector-med" style="display:none;">
+                    <label for="selectorMedicamento">O selecciona del catálogo</label>
+                    <select id="selectorMedicamento" onchange="document.getElementById('idMedicamento').value = this.value">
+                      <option value="">-- Seleccionar medicamento --</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="numeroLote">Número de lote</label>
+                    <input id="numeroLote" type="text" name="numeroLote" required placeholder="Ej. LOTE-2026-01" />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="fechaVencimiento">Fecha de vencimiento</label>
+                    <input id="fechaVencimiento" type="date" name="fechaVencimiento" required />
+                  </div>
+
+                  <div class="field-group">
+                    <label for="cantidad">Cantidad</label>
+                    <input id="cantidad" type="number" name="cantidad" min="1" required placeholder="Ej. 50" />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.4);">
+                  Guardar lote
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3.5 DISPENSAR RECETA -->
+        <section id="panel-dispensar" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header-media">
+              <img
+                src="img/Background2.jpg"
+                alt="Dispensación contra receta"
+                onerror="fallbackSVG(this, 'botiquin')"
+              />
+              <div class="panel-header-info">
+                <h3>Dispensar contra Receta Médica</h3>
+                <p>Descuenta automáticamente del lote vigente más próximo a vencer (FEFO) y genera alertas si corresponde.</p>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <form method="POST" action="/dispensar-receta">
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label for="idReceta">Receta Médica Vigente</label>
+                    <select id="idReceta" name="idReceta" required>
+                      <option value="">-- Selecciona una receta vigente --</option>
+                      {{OPCIONES_RECETAS}}
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="idFarmaceutico">ID Farmacéutico que entrega</label>
+                    <input id="idFarmaceutico" type="number" name="idFarmaceutico" value="1" min="1" required />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);">
+                  Confirmar Dispensación (FEFO)
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ALERTAS PENDIENTES -->
+        <section id="panel-alertas" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header-media">
+              <img
+                src="img/Background2.jpg"
+                alt="Alertas pendientes"
+                onerror="fallbackSVG(this, 'botiquin')"
+              />
+              <div class="panel-header-info">
+                <h3>Alertas Pendientes</h3>
+                <p>Avisos pendientes generados por el sistema de farmacia.</p>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <div class="table-controls">
+                <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">
+                  Alertas activas en la base de datos
+                </span>
+                <div class="search-field">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="search" placeholder="Filtrar alerta..." oninput="filtrarTabla('tabla-alertas', this.value)" />
+                </div>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table id="tabla-alertas">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Tipo</th>
+                      <th>Mensaje</th>
+                      <th>Fecha</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{FILAS_ALERTAS}}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function fallbackSVG(img, tipo) {
+      if (img.dataset.done) return;
+      img.dataset.done = "1";
+      const svgs = {
+        estantes: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180"><rect width="360" height="180" fill="#0f2542"/><rect x="45" y="25" width="270" height="130" rx="12" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><line x1="58" y1="70" x2="302" y2="70" stroke="#38bdf8" stroke-width="2"/><line x1="58" y1="115" x2="302" y2="115" stroke="#38bdf8" stroke-width="2"/><rect x="75" y="38" width="44" height="24" rx="4" fill="#0ea5e9"/><rect x="130" y="38" width="56" height="24" rx="4" fill="#14b8a6"/></svg>`,
+        botiquin: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180"><rect width="360" height="180" fill="#091526"/><circle cx="180" cy="90" r="56" fill="#0ea5e9" fill-opacity="0.2"/><rect x="168" y="58" width="24" height="64" rx="5" fill="#38bdf8"/><rect x="148" y="78" width="64" height="24" rx="5" fill="#2dd4bf"/></svg>`
+      };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgs[tipo] || svgs.estantes);
+    }
+
+    function cambiarPestana(tabId) {
+      const container = document.getElementById("tabs-container");
+      const panels = document.querySelectorAll(".tab-panel");
+      const buttons = document.querySelectorAll(".tab-btn");
+
+      buttons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+
+      if (tabId === "panel-todo") {
+        container.classList.add("view-all");
+        panels.forEach(p => p.classList.add("active"));
+      } else {
+        container.classList.remove("view-all");
+        panels.forEach(p => {
+          p.classList.toggle("active", p.id === tabId);
+        });
+      }
+
+      try {
+        localStorage.setItem("farmacia_tab_activa", tabId);
+      } catch (e) {}
+    }
+
+    function filtrarTabla(tableId, query) {
+      const filtro = query.toLowerCase().trim();
+      const filas = document.querySelectorAll(`#${tableId} tbody tr:not(.empty-state-row)`);
+
+      filas.forEach(fila => {
+        const texto = fila.textContent.toLowerCase();
+        fila.style.display = texto.includes(filtro) ? "" : "none";
+      });
+    }
+
+    function prepararLote(idMed) {
+      cambiarPestana("panel-lote");
+      const inputId = document.getElementById("idMedicamento");
+      const selectMed = document.getElementById("selectorMedicamento");
+      if (inputId) {
+        inputId.value = idMed;
+        inputId.focus();
+      }
+      if (selectMed) {
+        selectMed.value = idMed;
+      }
+    }
+
+    function inicializarDashboard() {
+      // 1. Procesar tabla de medicamentos y calcular KPIs
+      const tbodyMeds = document.querySelector("#tabla-meds tbody");
+      const filasMeds = Array.from(tbodyMeds.querySelectorAll("tr")).filter(tr => tr.cells.length >= 4);
+      const selectorMed = document.getElementById("selectorMedicamento");
+
+      let totalMeds = 0;
+      let totalUnidades = 0;
+      let stockBajoCount = 0;
+
+      if (filasMeds.length === 0 && tbodyMeds.children.length === 0) {
+        tbodyMeds.innerHTML = `<tr class="empty-state-row"><td colspan="5">No hay medicamentos registrados todavía.</td></tr>`;
+      } else {
+        filasMeds.forEach(tr => {
+          const idText = tr.cells[0].textContent.trim();
+          const nombreText = tr.cells[1].textContent.trim();
+          const stockActual = parseInt(tr.cells[2].textContent.trim(), 10) || 0;
+          const stockMinimo = parseInt(tr.cells[3].textContent.trim(), 10) || 0;
+
+          totalMeds++;
+          totalUnidades += stockActual;
+
+          // Determinar estado visual
+          let badgeClass = "tag-ok";
+          let badgeLabel = "Óptimo";
+          let barColor = "#10b981";
+
+          if (stockActual === 0) {
+            badgeClass = "tag-out";
+            badgeLabel = "Agotado";
+            barColor = "#e11d48";
+            stockBajoCount++;
+          } else if (stockActual <= stockMinimo) {
+            badgeClass = "tag-low";
+            badgeLabel = "Stock bajo";
+            barColor = "#d97706";
+            stockBajoCount++;
+          }
+
+          const porcentaje = stockMinimo > 0
+            ? Math.min(100, Math.round((stockActual / (stockMinimo * 2)) * 100))
+            : (stockActual > 0 ? 100 : 0);
+
+          tr.cells[2].innerHTML = `
+            <div>
+              <strong>${stockActual}</strong>
+              <span class="status-tag ${badgeClass}">${badgeLabel}</span>
+            </div>
+            <div class="mini-stock-bar">
+              <div class="mini-stock-fill" style="width:${porcentaje}%; background:${barColor};"></div>
+            </div>
+          `;
+
+          // Añadir celda de acción rápida si el backend solo envió 4 columnas
+          if (tr.cells.length === 4) {
+            const tdAccion = document.createElement("td");
+            tdAccion.innerHTML = `<button type="button" class="btn-sm" onclick="prepararLote('${idText}')">+ Lote</button>`;
+            tr.appendChild(tdAccion);
+          }
+
+          // Poblar selector del formulario de lotes
+          if (selectorMed && idText) {
+            const opt = document.createElement("option");
+            opt.value = idText;
+            opt.textContent = `#${idText} — ${nombreText} (Stock: ${stockActual})`;
+            selectorMed.appendChild(opt);
+          }
+        });
+
+        if (totalMeds > 0 && document.getElementById("grupo-selector-med")) {
+          document.getElementById("grupo-selector-med").style.display = "block";
+        }
+      }
+
+      // 2. Contar alertas pendientes
+      const tbodyAlertas = document.querySelector("#tabla-alertas tbody");
+      const filasAlertas = Array.from(tbodyAlertas.querySelectorAll("tr")).filter(tr => tr.cells.length >= 2);
+      const totalAlertas = filasAlertas.length;
+
+      if (totalAlertas === 0 && tbodyAlertas.children.length === 0) {
+        tbodyAlertas.innerHTML = `<tr class="empty-state-row"><td colspan="5">No hay alertas pendientes en este momento.</td></tr>`;
+      }
+
+      // 3. Actualizar KPIs y contadores de navegación
+      document.getElementById("kpi-total-meds").textContent = totalMeds;
+      document.getElementById("kpi-total-unidades").textContent = totalUnidades;
+      document.getElementById("kpi-stock-bajo").textContent = stockBajoCount;
+      document.getElementById("kpi-alertas").textContent = totalAlertas;
+
+      document.getElementById("nav-count-meds").textContent = totalMeds;
+      const badgeAlertas = document.getElementById("nav-count-alertas");
+      badgeAlertas.textContent = totalAlertas;
+      if (totalAlertas > 0) badgeAlertas.classList.add("alert-badge");
+
+      // Barras proporcionales en KPIs
+      if (totalMeds > 0) {
+        document.getElementById("bar-stock-bajo").style.width = `${Math.round((stockBajoCount / totalMeds) * 100)}%`;
+        document.getElementById("bar-alertas").style.width = `${Math.min(100, Math.round((totalAlertas / totalMeds) * 100))}%`;
+      }
+
+      // 4. Fecha mínima de hoy en el input de vencimiento
+      const inputFecha = document.getElementById("fechaVencimiento");
+      if (inputFecha) {
+        inputFecha.min = new Date().toISOString().split("T")[0];
+      }
+
+      // 5. Restaurar pestaña activa si el usuario recarga tras guardar
+      try {
+        const savedTab = localStorage.getItem("farmacia_tab_activa");
+        if (savedTab && document.querySelector(`[data-tab="${savedTab}"]`)) {
+          cambiarPestana(savedTab);
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener("DOMContentLoaded", inicializarDashboard);
+  </script>
+</body>
+</html>

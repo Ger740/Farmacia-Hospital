@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión — FarmaciaHospital</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Banner superior con imagen integrada al estilo institucional */
+    .banner {
+      position: relative;
+      height: 145px;
+      background: linear-gradient(95deg, #0f294a 0%, #164e63 52%, rgba(22, 78, 99, 0.72) 100%),
+                  url('/img/Background.jpg') center/cover no-repeat;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 42px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+    .banner-left { display: flex; align-items: center; gap: 18px; z-index: 1; }
+    .banner-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      background: #fff;
+      padding: 7px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+    .banner h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.3px; }
+    .banner p { margin: 4px 0 0; opacity: 0.9; font-size: 0.95rem; }
+    .banner-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Contenedor central */
+    .login-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    /* Tarjeta dividida: galería visual + formulario */
+    .login-shell {
+      width: 100%;
+      max-width: 880px;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Panel izquierdo con fotos del hospital */
+    .visual-panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(15, 41, 74, 0.25) 0%, rgba(15, 41, 74, 0.9) 100%),
+                  url('/img/Background2.jpg') center/cover no-repeat;
+      color: #fff;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 430px;
+    }
+    .visual-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(45, 212, 191, 0.2);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #ccfbf1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .visual-panel h3 { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.25; }
+    .visual-panel p { margin: 0 0 18px; font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; }
+    .mini-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mini-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .mini-card img {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Panel derecho con el formulario */
+    .form-panel {
+      padding: 42px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .form-head { text-align: center; margin-bottom: 24px; }
+    .form-head img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #eff6ff;
+      padding: 6px;
+      margin-bottom: 10px;
+    }
+    .form-head h2 { margin: 0; font-size: 1.55rem; color: #0f172a; }
+    .form-head span { display: block; margin-top: 4px; font-size: 0.88rem; color: #64748b; }
+
+    .input-group {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .row { display: flex; align-items: center; border-bottom: 1px solid #e2e8f0; }
+    .row:last-child { border-bottom: none; }
+    .row label {
+      width: 112px;
+      padding: 14px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #475569;
+      background: #f1f5f9;
+      border-right: 1px solid #e2e8f0;
+    }
+    .row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+    .btn-login {
+      width: 100%;
+      background: linear-gradient(90deg, #1d4ed8 0%, #0f766e 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.22);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn-login:hover { opacity: 0.94; transform: translateY(-1px); }
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .foot-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 760px) {
+      .login-shell { grid-template-columns: 1fr; }
+      .visual-panel { min-height: 220px; }
+      .banner { padding: 0 20px; }
+      .banner-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <div class="banner-left">
+      <img class="banner-logo" src="/img/pharmacy.png" alt="Logo Farmacia" />
+      <div>
+        <h1>FarmaciaHospital</h1>
+        <p>Sistema de Inventario, Lotes y Dispensación</p>
+      </div>
+    </div>
+    <div class="banner-badge">Acceso Autorizado • MySQL</div>
+  </header>
+
+  <main class="login-wrap">
+    <section class="login-shell">
+      <div class="visual-panel">
+        <span class="visual-tag">GESTIÓN HOSPITALARIA</span>
+        <h3>Control integral de medicamentos y lotes</h3>
+        <p>Supervisa existencias mínimas, fechas de vencimiento y dispensación por receta médica.</p>
+        <div class="mini-gallery">
+          <div class="mini-card">
+            <img src="/img/Background.jpg" alt="Estantería de Farmacia" />
+            <span>Estantería & Stock</span>
+          </div>
+          <div class="mini-card">
+            <img src="/img/Background2.jpg" alt="Almacén y Lotes" />
+            <span>Almacén & Lotes</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="form-panel" method="POST" action="/login">
+        <div class="form-head">
+          <img src="/img/pharmacy.png" alt="Icono Farmacia" />
+          <h2>Acceso Farmacéutico</h2>
+          <span>Ingresa tus credenciales para continuar</span>
+        </div>
+
+        {{ERROR_LOGIN}}
+
+        <div class="input-group">
+          <div class="row">
+            <label for="usuario">Usuario</label>
+           	<input id="usuario" name="usuario" type="text" placeholder="Ingresa tu usuario" autocomplete="off" required />
+          </div>
+          <div class="row">
+            <label for="password">Contraseña</label>
+            <input id="password" name="password" type="password" placeholder="••••" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login">Ingresar al Sistema</button>
+        <div class="foot-note">Personal farmacéutico registrado en el hospital</div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
